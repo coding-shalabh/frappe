@@ -182,12 +182,12 @@ def enqueue_webhook(doc, webhook) -> None:
 		except Exception as e:
 			frappe.logger().debug({"webhook_error": e, "try": i + 1})
 			log_request(webhook.name, doc.doctype, doc.name, request_url, headers, data, r)
-			sleep(3 * i + 1)
-			if i != 2:
-				continue
-			else:
+			if i == 2:
 				if webhook.webhook_docevent == "workflow_transition":
 					raise e
+				frappe.logger().error(f"Webhook {webhook.name} failed after 3 attempts: {e}")
+				break
+			sleep(3 * i + 1)
 
 
 def log_request(
